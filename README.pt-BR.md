@@ -95,7 +95,7 @@ No terminal os botões com tecla vêm emoldurados, então nenhum prefixo de tecl
 <details>
 <summary><b>Painéis estreitos</b></summary>
 
-Um painel estreito mantém inteiros os botões do cabeçalho. A partir do Claude Code 2.1.305, um painel encaixado fica dentro de 45% do terminal: 48 colunas em 110, 53 em 120.
+Um painel estreito mantém inteiros os botões do cabeçalho. A partir do Claude Code 2.1.305, um painel encaixado fica dentro de 45% do terminal: 48 colunas em 110, 53 em 120. O título longo de uma execução ganha uma segunda linha antes de ser cortado com `…` (Claude Code 2.1.326; um engine mais antigo corta numa linha só).
 
 - O nome do fluxo cede primeiro, e some quando sobrariam menos de 12 células dele, já que a faixa nomeia o fluxo.
 - Depois a palavra `tokens`, a contagem de tokens e o tempo.
@@ -175,6 +175,7 @@ O mod roda a partir do piso abaixo. O que veio depois no Claude Code se recolhe 
 | 2.1.316 | As execuções seguem `CLAUDE_CODE_SUBAGENT_EFFORT`. |
 | 2.1.318 | `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` poupa os resumos que o mod não usa. |
 | 2.1.323 | `engines` é lido na instalação, atualização e carga; a ajuda do `?` sabe quando o prompt está coberto; `validate` checa os tipos dos testes. |
+| 2.1.326 | O título longo de uma execução ocupa duas linhas no painel do terminal. |
 | 2.1.329 | O mod funciona em Code Mode, no terminal. |
 
 ## Desenvolvimento

@@ -2,6 +2,12 @@
 
 All notable changes to agents-progress. The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); see *Versioning* in the README.
 
+## [Unreleased]
+
+### Changed
+
+- In the terminal pane, a run's long title takes a second row before it is cut with `…`, instead of being cut on one row. It needs Claude Code 2.1.326, whose `Text` takes `maxLines`; an older engine, the desktop app's included, keeps the one cut row. The desktop pane draws its rows as pictures and is unchanged.
+
 ## [1.8.1] - 2026-11-28
 
 ### Changed

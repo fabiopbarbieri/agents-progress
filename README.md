@@ -93,7 +93,7 @@ In the terminal the keyed buttons are framed, so no key prefix (`c:`) is drawn b
 <details>
 <summary><b>Narrow panes</b></summary>
 
-A narrow pane keeps its header's buttons whole. From Claude Code 2.1.305 a docked pane stays within 45% of the terminal: 48 columns at 110, 53 at 120.
+A narrow pane keeps its header's buttons whole. From Claude Code 2.1.305 a docked pane stays within 45% of the terminal: 48 columns at 110, 53 at 120. A run's long title takes a second row before it is cut with `…` (Claude Code 2.1.326; an older engine cuts it on one row).
 
 - The flow's name gives way first, and goes once fewer than 12 cells would show of it, since the band names the flow.
 - Then the word `tokens`, the token count and the time.
@@ -173,6 +173,7 @@ The mod runs from the floor below. What came later in Claude Code steps aside qu
 | 2.1.316 | Runs follow `CLAUDE_CODE_SUBAGENT_EFFORT`. |
 | 2.1.318 | `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` spares the summaries the mod does not use. |
 | 2.1.323 | `engines` is read at install, update and load; the `?` help knows when the prompt is covered; `validate` type-checks the tests. |
+| 2.1.326 | A run's long title takes two rows in the terminal pane. |
 | 2.1.329 | The mod works in Code Mode, in the terminal. |
 
 ## Development

@@ -91,7 +91,15 @@ export const render = (n: Node, w: number): string[] => {
     const inner = n.type === 'Button' ? kids(n).find((k): k is El => typeof k === 'object' && !!k && k.type === 'Text') : n
     const wrap = inner?.props?.wrap
     if (wrap === 'truncate-end') return [cells(s) > w ? cut(s, w - 1) + '…' : s]
-    return wrapWords(s, w)
+    // `maxLines` (2.1.326) follows the engine's type docs, not an observed terminal: the
+    // text wraps, keeps that many rows, and the last one ends in `…` when more was left.
+    const max = inner?.props?.maxLines
+    const rows = wrapWords(s, w)
+    if (typeof max === 'number' && rows.length > max) {
+      const last = rows[max - 1]!
+      return [...rows.slice(0, max - 1), cells(last) < w ? last + '…' : cut(last, w - 1) + '…']
+    }
+    return rows
   }
   if (n.type === 'Button') return [cut(buttonText(n), w)]
   const c = kids(n)

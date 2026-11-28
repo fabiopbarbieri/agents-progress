@@ -180,6 +180,9 @@ let canRaise = false
 // Before Claude Code 2.1.300 agent.spawn could only refuse a workflow agent, not rewrite
 // its prompt. Set in session.start, as canView is.
 let canBriefWorkflow = true
+// Whether a Text takes `maxLines` (Claude Code 2.1.326). An older engine may refuse the
+// prop, so a title keeps its one cut row there. Set in session.start, as canView is.
+let canClamp = false
 
 const VIEW_SINCE = [2, 1, 300]
 const WF_BRIEF_SINCE = [2, 1, 300]
@@ -188,6 +191,8 @@ const LISTED_SINCE = [2, 1, 293]
 // A turn.step hook's `effort` reaches the request from 2.1.309 at least, the desktop
 // app's engine in Desktop 4.4212; the oldest engine it was tried on.
 const RAISE_SINCE = [2, 1, 309]
+// `maxLines` on Text came with 2.1.326.
+const CLAMP_SINCE = [2, 1, 326]
 // The level a heavy task runs at, and the levels already at or above it.
 const HEAVY_EFFORT = 'xhigh'
 const AT_HEAVY = new Set(['xhigh', 'max'])
@@ -835,6 +840,8 @@ const cellsOf = (s: string): number =>
 // count, the time. A name left fewer cells than this is dropped rather than cut to `R…`.
 const PANE_MIN_COLS = 24
 const TITLE_MIN = 12
+// The rows a run's title may take in the terminal pane before it is cut (CLAMP_SINCE).
+const TITLE_ROWS = 2
 
 // The header's totals, widest first: each drops one more of them.
 const totalsTiers = (t: { cost: number; tokens: number; time: number }, word: string): string[] => {
@@ -1070,6 +1077,7 @@ export const register: Register = (on, options) => {
     lang = await detectLang($, options.language)
     canView = await engineHasView($)
     canBriefWorkflow = await engineSince($, WF_BRIEF_SINCE)
+    canClamp = await engineSince($, CLAMP_SINCE)
     // A reload drops pending timers: a finished flow held by the host still steps aside.
     const held = await read($, flow)
     if (held?.isFinished) stepAside($, held)
@@ -1528,6 +1536,8 @@ export const register: Register = (on, options) => {
       // The bar and the task's own steps on one row, the run's numbers on the next:
       // one row held both, and a step's note truncated them.
       const steps = stepsOf(a, ' · ')
+      // A long title takes a second row before it is cut, where the engine knows maxLines.
+      const titleFit = canClamp ? { maxLines: TITLE_ROWS } : { wrap: 'truncate-end' as const }
       // The numbers row, narrowed before it is cut: the context's tokens (its share
       // stays) or a workflow's word `tokens` go first, so the time stays in sight.
       const room = cols - 2 * Math.min(depth, MAX_DEPTH) - 2
@@ -1537,25 +1547,33 @@ export const register: Register = (on, options) => {
       return (
         <Box key={a.id} flexDirection="column" marginBottom={1} paddingLeft={2 * Math.min(depth, MAX_DEPTH)}>
           <Box flexDirection="row" gap={1}>
-            <Text color={color}>{isViewed ? '▶' : g ? '⧉' : depth ? '↳' : '▣'}</Text>
-            {g ? (
-              <Button key={`open-${a.id}`} plain onPress={toggleGroup(g.runId)}>
-                <Text bold wrap="truncate-end">
-                  {groupMark(g.runId)} {a.description}
-                </Text>
-              </Button>
-            ) : canPress(a, isViewed) ? (
-              <Button key={`view-${a.id}`} plain onPress={show(isViewed ? undefined : a.agentId)}>
-                <Text bold color={isViewed ? ACCENT : undefined} wrap="truncate-end">
+            <Box flexShrink={0}>
+              <Text color={color}>{isViewed ? '▶' : g ? '⧉' : depth ? '↳' : '▣'}</Text>
+            </Box>
+            {/* The title gives way to the marks beside it: a Text of several rows would
+                otherwise take the row's whole width and push them off (2.1.332). */}
+            <Box flexShrink={1}>
+              {g ? (
+                <Button key={`open-${a.id}`} plain onPress={toggleGroup(g.runId)}>
+                  <Text bold {...titleFit}>
+                    {groupMark(g.runId)} {a.description}
+                  </Text>
+                </Button>
+              ) : canPress(a, isViewed) ? (
+                <Button key={`view-${a.id}`} plain onPress={show(isViewed ? undefined : a.agentId)}>
+                  <Text bold color={isViewed ? ACCENT : undefined} {...titleFit}>
+                    {a.description || a.type}
+                  </Text>
+                </Button>
+              ) : (
+                <Text bold {...titleFit}>
                   {a.description || a.type}
                 </Text>
-              </Button>
-            ) : (
-              <Text bold wrap="truncate-end">
-                {a.description || a.type}
-              </Text>
-            )}
-            <Text color={a.status === 'failed' ? 'red' : a.status === 'done' ? 'green' : color}>{STATUS_GLYPH[a.status]}</Text>
+              )}
+            </Box>
+            <Box flexShrink={0}>
+              <Text color={a.status === 'failed' ? 'red' : a.status === 'done' ? 'green' : color}>{STATUS_GLYPH[a.status]}</Text>
+            </Box>
           </Box>
           {!p.isSimple && (
             <Text dimColor wrap="truncate-end">
