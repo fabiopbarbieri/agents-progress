@@ -159,6 +159,7 @@ Defina em `/config`.
 
 - **O custo é uma estimativa** a partir das contagens de tokens e da tabela `PRICES` em `hooks/register.tsx`, não uma fatura.
 - **Os resumos de progresso do próprio Claude Code não são usados.** A faixa e o painel desenham a partir das ferramentas do mod e das contagens de tokens de cada execução. Para poupar as requisições que escrevem esses resumos, defina `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES=1` (Claude Code 2.1.318).
+- **O Code Mode funciona.** No [Code Mode](https://code.claude.com/docs/en/code-mode), em que o Claude escreve JavaScript que chama as ferramentas, a faixa e o painel acompanham as chamadas que o código faz. Ele roda só no terminal e precisa do Claude Code 2.1.329: da 2.1.323 à 2.1.326 o Code Mode não liga com um mod que intercepta chamadas de ferramenta, e até a 2.1.329 um mod assim pode desligá-lo. Um Agent chamado do código volta na hora, com a execução em segundo plano, então a skill reporta o plano pelo código e só fecha o fluxo depois que as execuções terminam.
 
 ## Versões do Claude Code
 
@@ -174,6 +175,7 @@ O mod roda a partir do piso abaixo. O que veio depois no Claude Code se recolhe 
 | 2.1.316 | As execuções seguem `CLAUDE_CODE_SUBAGENT_EFFORT`. |
 | 2.1.318 | `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` poupa os resumos que o mod não usa. |
 | 2.1.323 | `engines` é lido na instalação, atualização e carga; a ajuda do `?` sabe quando o prompt está coberto; `validate` checa os tipos dos testes. |
+| 2.1.329 | O mod funciona em Code Mode, no terminal. |
 
 ## Desenvolvimento
 

@@ -8,7 +8,7 @@ user-invocable: false
 
 O painel de agentes abre sozinho para qualquer subagente e mostra modelo, contexto, custo e tempo. O mod também acrescenta ao prompt de cada subagente o pedido para reportar os próprios passos (`mcp__agents-progress__step`), então escreva o prompt do Agent normalmente. O que só você sabe, e esta skill reporta, é o **plano** e o **aceite**.
 
-Se `mcp__agents-progress__progress` aparece só pelo nome (deferred), carregue-a antes com ToolSearch (`select:mcp__agents-progress__progress`).
+Se `mcp__agents-progress__progress` aparece só pelo nome (deferred), carregue-a antes com ToolSearch (`select:mcp__agents-progress__progress`). Em Code Mode, chame-a direto de dentro do script, sem ToolSearch.
 
 ## Na sessão que delega
 
@@ -22,6 +22,10 @@ Chame `mcp__agents-progress__progress` nestes momentos. Campos omitidos mantêm 
 2. A cada resultado de tarefa aceito: `done` com o total aceito até agora.
 3. Numa mudança de fase (`plan`, `design`, `delegate`, `review`, `close`) ou num replanejamento: `phase`, ou as novas `tasks`.
 4. No fim, com todos os resultados aceitos: `finished: true`.
+
+## Em Code Mode
+
+Um Agent chamado de dentro de um script volta na hora, com o subagente rodando em segundo plano, mesmo sem pedir background. Por isso, no script que lança os subagentes, reporte só o plano. Mande `done` e `finished: true` depois do aviso de que cada subagente terminou, num script seguinte, e só com o resultado aceito.
 
 ## Com `stepBrief: off`
 

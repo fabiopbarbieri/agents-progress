@@ -2,6 +2,16 @@
 
 All notable changes to agents-progress. The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); see *Versioning* in the README.
 
+## [Unreleased]
+
+### Changed
+
+- In Code Mode, the `reportar-progresso` skill calls `progress` from the code without a ToolSearch, and closes the flow only after the runs have finished, since an Agent call made from code comes back at once with the run in the background.
+
+### Documentation
+
+- The README notes that the mod works in Code Mode, in the terminal, from Claude Code 2.1.329, and lists that version in the versions table. Tried on 2.1.332.
+
 ## [1.8.0] - 2026-11-14
 
 ### Added

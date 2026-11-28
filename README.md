@@ -157,6 +157,7 @@ Set them in `/config`.
 
 - **Cost is an estimate** from token counts and the `PRICES` table in `hooks/register.tsx`, not a bill.
 - **Claude Code's own progress summaries are not used.** The band and the pane draw from the mod's own tools and each run's token counts. To spare the requests that write those summaries, set `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES=1` (Claude Code 2.1.318).
+- **Code Mode works.** In [Code Mode](https://code.claude.com/docs/en/code-mode), where Claude writes JavaScript that calls its tools, the band and the pane follow the calls the code makes. It runs only in the terminal, and needs Claude Code 2.1.329: from 2.1.323 to 2.1.326 Code Mode does not start with a mod that hooks tool calls, and until 2.1.329 such a mod can turn it off. An Agent call made from code comes back at once with the run in the background, so the skill reports the plan from the code and closes the flow only after the runs have finished.
 
 ## Claude Code versions
 
@@ -172,6 +173,7 @@ The mod runs from the floor below. What came later in Claude Code steps aside qu
 | 2.1.316 | Runs follow `CLAUDE_CODE_SUBAGENT_EFFORT`. |
 | 2.1.318 | `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` spares the summaries the mod does not use. |
 | 2.1.323 | `engines` is read at install, update and load; the `?` help knows when the prompt is covered; `validate` type-checks the tests. |
+| 2.1.329 | The mod works in Code Mode, in the terminal. |
 
 ## Development
 
