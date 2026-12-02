@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'claude-code/testing'
 
 import { PANE, engine, spawn } from './kit'
+import { knowsMaxLines, kitProbe } from './kit-probe'
 import { render } from './layout'
 
 // A run's title takes a second row in the terminal pane before it is cut, on an engine
@@ -28,8 +29,9 @@ const start = async ($: any, on: any, release: string) => {
   await $.agent.spawn({ ...spawn('1'), description: LONG } as never)
 }
 
-test('from 2.1.326 a long title takes two rows, the second cut with …', { options: { language: 'en' } }, async ($, on) => {
+test('from 2.1.326 a long title takes two rows, the second cut with …', { options: { language: 'en' }, plugins: [kitProbe] }, async ($, on) => {
   await start($, on, '2.1.326')
+  if (!(await knowsMaxLines($))) return
   const ui = await $.ui.mount({ plugin: 'agents-progress', surface: 'terminal', ...at(40) })
   const title = await ui.find({ type: 'Text', text: LONG })
   expect(title?.props.maxLines).toBe(2)
@@ -46,7 +48,7 @@ test('from 2.1.326 a long title takes two rows, the second cut with …', { opti
   await ui.unmount()
 })
 
-test('a short title stays on one row', { options: { language: 'en' } }, async ($, on) => {
+test('a short title stays on one row', { options: { language: 'en' }, plugins: [kitProbe] }, async ($, on) => {
   mock.clock(on, { now: 1000 })
   engine(on)
   on('session.version', async () => ({ value: { version: '2.1.329', base: '2.1.329' } }) as never)
@@ -55,6 +57,7 @@ test('a short title stays on one row', { options: { language: 'en' } }, async ($
   on('tool.register', async (_$, e) => ({ value: { tool: `mcp__agents-progress__${(e as { name: string }).name}` } }) as never)
   await $.session.start({ cwd: '/tmp', surface: 'terminal', isInteractive: true } as never)
   await $.agent.spawn(spawn('1') as never)
+  if (!(await knowsMaxLines($))) return
   const ui = await $.ui.mount({ plugin: 'agents-progress', surface: 'terminal', ...at(40) })
   const rows = render(await ui.drawn(), 40)
   expect(rows).toContain('▣ task 1 ●')

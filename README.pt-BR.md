@@ -190,10 +190,16 @@ Para trabalhar nele, adicione seu clone como marketplace (`claude plugin marketp
 claude plugin validate . --strict
 claude plugin test .
 npx -p typescript@5 tsc -p .
+python3 -I scripts/check-consistency.py
+GITLEAKS_BIN=<caminho> bash scripts/scan-secrets.sh
 ```
+
+O [workflow de CI](.github/workflows/ci.yml) roda essas verificações em todo pull request e em todo push na `main`, a checagem de tipos pelo `validate --strict`. Ele não bloqueia o merge.
 
 - `claude plugin test` roda `tests/*.test.ts` no host do próprio engine, nas superfícies terminal e desktop; `tests/kit.ts` faz o papel do engine por baixo do mod. Ele confere os hooks e as árvores que eles devolvem, não como uma superfície as pinta.
 - A partir do Claude Code 2.1.323, `validate` checa os tipos de `hooks/` e `tests/` contra os tipos da API do engine, e `--strict` falha em qualquer erro de tipo. `tests/kit.ts` monta requisições de render completas (`BAND`, `PANE`) para os testes passarem nessa checagem. Rode com a 2.1.323 ou posterior: uma CLI mais antiga avisa sobre o campo `engines`, que não conhece, e `--strict` falha nesse aviso.
+- A CI também roda `validate` (sem `--strict`) e `plugin test` na 2.1.323. O kit dela descarta ou recusa o que versões posteriores trouxeram (`maxLines`, títulos de ferramentas, `placement: 'full'`); `tests/kit-probe.ts` pede cada um por um plugin inline, e o teste de um deles não checa nada onde o pedido não passou.
+- `scripts/check-consistency.py` confere se a versão do `plugin.json` é a seção datada mais nova do changelog, se os dois READMEs listam as mesmas versões a partir do piso de `engines` e se toda versão em que `hooks/register.tsx` se baseia tem uma linha. `scripts/scan-secrets.sh` roda o Gitleaks na árvore e no histórico.
 - `scripts/readme-images/build.sh` redesenha as imagens de `assets/` a partir da saída do próprio mod para um fluxo de exemplo (precisa de Python 3, Chrome headless e ImageMagick).
 - `tsc` lê os tipos da API que o engine deixa em `.claude-plugin/types/` (ignorado pelo Git) quando uma sessão interativa carrega o mod da pasta dele, como faz `claude --plugin-dir .`; uma execução `claude -p` não os deixa. Cobre só `hooks/` e `types/`.
 
