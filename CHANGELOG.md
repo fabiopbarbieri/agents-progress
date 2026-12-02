@@ -2,6 +2,17 @@
 
 All notable changes to agents-progress. The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); see *Versioning* in the README.
 
+## [Unreleased]
+
+### Added
+
+- `/agents-info full` gives the pane the whole terminal in fullscreen mode until `Esc`, Claude Code's `placement: 'full'`. It needs Claude Code 2.1.334, where the command lists `[full]` as its argument; an older engine toggles the pane as a bare `/agents-info` does.
+- From Claude Code 2.1.333 the tools carry traits: `progress` and `step` have titles in the session's language, which the transcript shows, and `progress`, the deferred one, a search hint and a when-to-use line for ToolSearch. Neither claims to be concurrency-safe, since each call patches `$.state` without a version check. An older engine registers them as before.
+
+### Changed
+
+- Tests cover a `session.start` heard twice, which Claude Code 2.1.334 can raise for a plugin that finished loading after the session started: the second pass registers the tools and the command again, which replaces them, and the ticker does not stack.
+
 ## [1.9.0] - 2026-11-28
 
 ### Changed

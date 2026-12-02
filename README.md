@@ -64,7 +64,7 @@ Runs that never call `step`, or work no one planned, still show in the pane: mod
 
 ## The agents pane
 
-`/agents-info` toggles it. It opens by itself when any subagent starts, once per busy spell (a run started while none was running) or once per reported flow, so closing it sticks until then. It shows the session's subagents across flows: the running ones, the latest ten finished (a `+N earlier` button opens the rest) and the planned ones. The totals count every run.
+`/agents-info` toggles it. It opens by itself when any subagent starts, once per busy spell (a run started while none was running) or once per reported flow, so closing it sticks until then. In the terminal's fullscreen mode, `/agents-info full` gives it the whole terminal until `Esc` (Claude Code 2.1.334). It shows the session's subagents across flows: the running ones, the latest ten finished (a `+N earlier` button opens the rest) and the planned ones. The totals count every run.
 
 - **Open a transcript.** In the terminal, pressing a run's title puts its transcript in the main view, and pressing the run in view brings the main conversation back; `↩ Main conversation` (`m`) does too. The run in view is marked. The desktop app does not switch its main view to an agent, so its pane draws no such press.
 - **Nested runs.** A run another subagent started sits right under it, indented.
@@ -175,6 +175,8 @@ The mod runs from the floor below. What came later in Claude Code steps aside qu
 | 2.1.323 | `engines` is read at install, update and load; the `?` help knows when the prompt is covered; `validate` type-checks the tests. |
 | 2.1.326 | A run's long title takes two rows in the terminal pane. |
 | 2.1.329 | The mod works in Code Mode, in the terminal. |
+| 2.1.333 | The transcript names the tools by their titles, and ToolSearch finds `progress` by its hint. |
+| 2.1.334 | `/agents-info full` gives the pane the whole terminal in fullscreen mode, until `Esc`. |
 
 ## Development
 
