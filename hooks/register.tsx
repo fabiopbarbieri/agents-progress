@@ -79,6 +79,8 @@ const STRINGS = {
     isPlanned: 'planned',
     opened: 'Agents panel opened.',
     closed: 'Agents panel closed.',
+    progressTitle: 'Agents progress',
+    stepTitle: 'Agent step',
     done: 'Done',
     plan: 'Plan',
     design: 'Design',
@@ -116,6 +118,8 @@ const STRINGS = {
     isPlanned: 'planejada',
     opened: 'Painel de agentes aberto.',
     closed: 'Painel de agentes fechado.',
+    progressTitle: 'Progresso dos agentes',
+    stepTitle: 'Passo do agente',
     done: 'Concluído',
     plan: 'Plano',
     design: 'Design',
@@ -153,6 +157,8 @@ const STRINGS = {
     isPlanned: 'запланирована',
     opened: 'Панель агентов открыта.',
     closed: 'Панель агентов закрыта.',
+    progressTitle: 'Прогресс агентов',
+    stepTitle: 'Шаг агента',
     done: 'Готово',
     plan: 'План',
     design: 'Дизайн',
@@ -183,6 +189,8 @@ let canBriefWorkflow = true
 // Whether a Text takes `maxLines` (Claude Code 2.1.326). An older engine may refuse the
 // prop, so a title keeps its one cut row there. Set in session.start, as canView is.
 let canClamp = false
+// Whether a pane may ask for the whole terminal (placement 'full'). Set in session.start.
+let canFull = false
 
 const VIEW_SINCE = [2, 1, 300]
 const WF_BRIEF_SINCE = [2, 1, 300]
@@ -193,6 +201,10 @@ const LISTED_SINCE = [2, 1, 293]
 const RAISE_SINCE = [2, 1, 309]
 // `maxLines` on Text came with 2.1.326.
 const CLAMP_SINCE = [2, 1, 326]
+// Traits on $.tool.register (title, searchHint, whenToUse) came with 2.1.333.
+const TRAITS_SINCE = [2, 1, 333]
+// A pane's `placement: 'full'`, the whole terminal in fullscreen mode until Esc closes it, came with 2.1.334.
+const FULL_SINCE = [2, 1, 334]
 // The level a heavy task runs at, and the levels already at or above it.
 const HEAVY_EFFORT = 'xhigh'
 const AT_HEAVY = new Set(['xhigh', 'max'])
@@ -1081,7 +1093,18 @@ export const register: Register = (on, options) => {
     // A reload drops pending timers: a finished flow held by the host still steps aside.
     const held = await read($, flow)
     if (held?.isFinished) stepAside($, held)
+    // From 2.1.333 the transcript names the tools by their titles, and ToolSearch finds the
+    // deferred `progress` by its hint. Neither is concurrency-safe: each call patches $.state.
+    const hasTraits = await engineSince($, TRAITS_SINCE)
+    canFull = await engineSince($, FULL_SINCE)
     await $.tool.register({
+      ...(hasTraits
+        ? {
+            title: tr().progressTitle,
+            searchHint: 'progress bar agents panel plan subagents delegate',
+            whenToUse: 'After presenting a plan of work delegated to subagents, as each task is accepted, and once at the end.',
+          }
+        : {}),
       name: 'progress',
       description:
         'Report the progress of work delegated to subagents to the progress bar above the prompt and the agents panel. ' +
@@ -1124,6 +1147,7 @@ export const register: Register = (on, options) => {
     canRaise = (await engineSince($, RAISE_SINCE)) && (forced === '' || forced === 'auto' || forced === 'unset')
     await $.tool.register({
       ...(isStepListed ? { isDeferred: false } : {}),
+      ...(hasTraits ? { title: tr().stepTitle } : {}),
       name: 'step',
       description:
         'For subagents: report progress on your own task to the agents panel. ' +
@@ -1142,6 +1166,7 @@ export const register: Register = (on, options) => {
     await $.command.register({
       name: 'agents-info',
       description: 'Show or hide the panel of subagents: running, finished and planned, with model, context, cost and time',
+      ...(canFull ? { argumentHint: '[full]' } : {}),
     })
 
     // A reload drops the old ticker with the old module: start again for runs still at work.
@@ -1149,7 +1174,15 @@ export const register: Register = (on, options) => {
     return started
   })
 
-  on('command.run', { command: 'agents-info' }, async $ => {
+  on('command.run', { command: 'agents-info' }, async ($, e) => {
+    // `/agents-info full` asks for the whole terminal in fullscreen mode. Esc closes the pane: the host
+    // refuses a full pane without closeOnEscape. An engine before 2.1.334 toggles it as a bare command does.
+    if (canFull && String(e.args ?? '').trim().toLowerCase() === 'full') {
+      const at = await $.clock.now()
+      await update($, now, () => at)
+      await $.ui.open({ ...PANE_OPEN(), placement: 'full' })
+      return { text: tr().opened }
+    }
     const isOpen = await togglePane($)
     return { text: isOpen ? tr().opened : tr().closed }
   })
