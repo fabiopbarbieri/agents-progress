@@ -2,6 +2,12 @@
 
 All notable changes to agents-progress. The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); see *Versioning* in the README.
 
+## [Unreleased]
+
+### Changed
+
+- A CI workflow runs on every pull request and push to `main`: `validate` and `plugin test` on Claude Code 2.1.334 (with `--strict`) and 2.1.323, a check that the manifest, changelog and READMEs agree on versions, and a Gitleaks scan of the tree and history. On the older kit, the tests of features it drops check nothing (`tests/kit-probe.ts`).
+
 ## [1.10.0] - 2026-12-02
 
 ### Added

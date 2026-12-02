@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mod:
+    name: Claude ${{ matrix.cli }} mod tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Strict gate: the manifest, the skill and the type check of hooks/, types/ and tests/ against
+          # the newest API the mod uses (2.1.334: placement full; 2.1.333: tool traits).
+          - cli: 2.1.334
+            strict: true
+          # First engine that reads engines, older than every version the hooks gate on from 2.1.326.
+          # Its types predate that API, so it runs without --strict; tests/kit-probe.ts skips what its
+          # kit drops.
+          - cli: 2.1.323
+            strict: false
+    env:
+      DISABLE_UPDATES: '1'
+      DISABLE_AUTOUPDATER: '1'
+      CLI_VERSION: ${{ matrix.cli }}
+      STRICT: ${{ matrix.strict }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      # Official npm distribution, in an isolated prefix.
+      # https://code.claude.com/docs/en/setup#install-with-npm
+      - name: Install the pinned Claude CLI
+        run: npm install --prefix "$RUNNER_TEMP/claude-cli" --no-audit --no-fund --save-exact "@anthropic-ai/claude-code@$CLI_VERSION"
+      # The test kit needs no account, API key, model or network call.
+      # https://code.claude.com/docs/en/plugins/mods/test
+      - name: Validate and test the mod
+        run: |
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude-test-config"
+          cli="$RUNNER_TEMP/claude-cli/node_modules/.bin/claude"
+          test "$("$cli" --version)" = "$CLI_VERSION (Claude Code)"
+          strict=()
+          if [ "$STRICT" = true ]; then strict=(--strict); fi
+          "$cli" plugin validate . "${strict[@]}"
+          "$cli" plugin validate .claude-plugin/plugin.json "${strict[@]}"
+          "$cli" plugin test .
+
+  consistency:
+    name: Release files agree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Manifest, changelog, READMEs and version gates
+        run: python3 -I scripts/check-consistency.py
+
+  secrets:
+    name: Secrets (tree and history)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install checksum-verified Gitleaks
+        run: |
+          curl --fail --silent --show-error --location --proto '=https' \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            -o "$RUNNER_TEMP/gitleaks.tar.gz"
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' > "$RUNNER_TEMP/checksums.txt"
+          (cd "$RUNNER_TEMP" && sha256sum -c checksums.txt)
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan the tree and the whole history
+        env:
+          GITLEAKS_BIN: ${{ runner.temp }}/gitleaks
+        run: bash scripts/scan-secrets.sh

@@ -188,10 +188,16 @@ To work on it, add your clone as the marketplace instead (`claude plugin marketp
 claude plugin validate . --strict
 claude plugin test .
 npx -p typescript@5 tsc -p .
+python3 -I scripts/check-consistency.py
+GITLEAKS_BIN=<path> bash scripts/scan-secrets.sh
 ```
+
+The [CI workflow](.github/workflows/ci.yml) runs them on every pull request and every push to `main`, the type check through `validate --strict`. It does not block a merge.
 
 - `claude plugin test` runs `tests/*.test.ts` against the engine's own host, on the terminal and desktop surfaces; `tests/kit.ts` stands for the engine beneath the mod. It checks the hooks and the trees they return, not how a surface paints them.
 - From Claude Code 2.1.323, `validate` type-checks `hooks/` and `tests/` against the engine's own API types, and `--strict` fails on any type error. `tests/kit.ts` builds full render requests (`BAND`, `PANE`) so the tests pass that check. Run it with 2.1.323 or later: an older CLI warns about the `engines` field it does not know, and `--strict` fails on that warning.
+- The CI also runs `validate` (without `--strict`) and `plugin test` on Claude Code 2.1.323. Its kit drops or refuses what later releases added (`maxLines`, tool titles, `placement: 'full'`); `tests/kit-probe.ts` asks for each through an inline plugin, and a test of one checks nothing where it did not get through.
+- `scripts/check-consistency.py` checks that `plugin.json`'s version is the newest dated section of the changelog, that both READMEs list the same versions from the `engines` floor, and that every version `hooks/register.tsx` gates on has a row. `scripts/scan-secrets.sh` runs Gitleaks over the tree and the history.
 - `scripts/readme-images/build.sh` redraws the pictures in `assets/` from the mod's own output for a sample flow (it needs Python 3, headless Chrome and ImageMagick).
 - `tsc` reads the API types the engine lays in `.claude-plugin/types/` (ignored by Git) when an interactive session loads the mod from its folder, as `claude --plugin-dir .` does; a `claude -p` run does not lay them. It covers `hooks/` and `types/` only.
 
