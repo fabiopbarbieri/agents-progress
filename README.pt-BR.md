@@ -66,7 +66,7 @@ Execuções que nunca chamam `step`, ou trabalho que ninguém planejou, aparecem
 
 ## O painel de agentes
 
-`/agents-info` abre e fecha o painel. Ele abre sozinho quando qualquer subagente começa, uma vez por período de atividade (uma execução iniciada quando nenhuma rodava) ou uma vez por fluxo reportado, então fechá-lo vale até lá. No modo tela cheia do terminal, `/agents-info full` dá ao painel o terminal inteiro até o `Esc` (Claude Code 2.1.334). Mostra os subagentes da sessão, entre fluxos: os em execução, os dez últimos concluídos (um botão `+N earlier` abre o resto) e os planejados. Os totais contam todas as execuções.
+`/agents-info` abre e fecha o painel. Ele abre sozinho quando qualquer subagente começa, uma vez por período de atividade (uma execução iniciada quando nenhuma rodava) ou uma vez por fluxo reportado, então fechá-lo vale até lá. No modo tela cheia do terminal, `/agents-info full` dá ao painel o terminal inteiro até o `Esc` fechá-lo (Claude Code 2.1.334); um prompt enviado o devolve ao lado do chat. Mostra os subagentes da sessão, entre fluxos: os em execução, os dez últimos concluídos (um botão `+N earlier` abre o resto) e os planejados. Os totais contam todas as execuções.
 
 - **Abrir uma transcrição.** No terminal, pressionar o título de uma execução põe a transcrição dela na vista principal, e pressionar a execução em vista traz a conversa principal de volta; `↩ Main conversation` (`m`) também. A execução em vista fica marcada. O app desktop não troca a vista principal para um agente, então o painel dele não desenha esse botão.
 - **Execuções aninhadas.** Uma execução que outro subagente iniciou fica logo abaixo dele, recuada.
@@ -178,7 +178,7 @@ O mod roda a partir do piso abaixo. O que veio depois no Claude Code se recolhe 
 | 2.1.326 | O título longo de uma execução ocupa duas linhas no painel do terminal. |
 | 2.1.329 | O mod funciona em Code Mode, no terminal. |
 | 2.1.333 | O transcript mostra as ferramentas pelos títulos, e o ToolSearch acha `progress` pela dica de busca. |
-| 2.1.334 | `/agents-info full` dá ao painel o terminal inteiro no modo tela cheia, até o `Esc`. |
+| 2.1.334 | `/agents-info full` dá ao painel o terminal inteiro no modo tela cheia, até o `Esc` fechá-lo. |
 
 ## Desenvolvimento
 

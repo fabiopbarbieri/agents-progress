@@ -6,7 +6,7 @@ All notable changes to agents-progress. The project follows [Semantic Versioning
 
 ### Added
 
-- `/agents-info full` gives the pane the whole terminal in fullscreen mode until `Esc`, Claude Code's `placement: 'full'`. It needs Claude Code 2.1.334, where the command lists `[full]` as its argument; an older engine toggles the pane as a bare `/agents-info` does.
+- `/agents-info full` gives the pane the whole terminal in fullscreen mode, Claude Code's `placement: 'full'`, until `Esc` closes it (the engine refuses a full pane that `Esc` would not close) or a prompt puts it back beside the chat. It needs Claude Code 2.1.334, where the command lists `[full]` as its argument; an older engine toggles the pane as a bare `/agents-info` does.
 - From Claude Code 2.1.333 the tools carry traits: `progress` and `step` have titles in the session's language, which the transcript shows, and `progress`, the deferred one, a search hint and a when-to-use line for ToolSearch. Neither claims to be concurrency-safe, since each call patches `$.state` without a version check. An older engine registers them as before.
 
 ### Changed

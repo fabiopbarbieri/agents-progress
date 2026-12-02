@@ -203,7 +203,7 @@ const RAISE_SINCE = [2, 1, 309]
 const CLAMP_SINCE = [2, 1, 326]
 // Traits on $.tool.register (title, searchHint, whenToUse) came with 2.1.333.
 const TRAITS_SINCE = [2, 1, 333]
-// A pane's `placement: 'full'`, the whole terminal in fullscreen mode until Esc, came with 2.1.334.
+// A pane's `placement: 'full'`, the whole terminal in fullscreen mode until Esc closes it, came with 2.1.334.
 const FULL_SINCE = [2, 1, 334]
 // The level a heavy task runs at, and the levels already at or above it.
 const HEAVY_EFFORT = 'xhigh'
@@ -1175,8 +1175,8 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'agents-info' }, async ($, e) => {
-    // `/agents-info full` asks for the whole terminal in fullscreen mode, Esc giving it back;
-    // an engine before 2.1.334 toggles the pane as a bare command does.
+    // `/agents-info full` asks for the whole terminal in fullscreen mode. Esc closes the pane: the host
+    // refuses a full pane without closeOnEscape. An engine before 2.1.334 toggles it as a bare command does.
     if (canFull && String(e.args ?? '').trim().toLowerCase() === 'full') {
       const at = await $.clock.now()
       await update($, now, () => at)
