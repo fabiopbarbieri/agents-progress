@@ -1,6 +1,6 @@
 {
   "name": "agents-progress",
-  "version": "1.10.0",
+  "version": "2.0.0",
   "description": "Progress bar above the prompt for delegated work, plus an agents panel (/agents-info) that opens for any subagent: running, finished and planned subagents with model, task progress, context, cost and time.",
   "author": {
     "name": "Fabio Barbieri",
@@ -10,7 +10,7 @@
   "repository": "https://github.com/fabiopbarbieri/agents-progress",
   "types": "./types/index.d.ts",
   "engines": {
-    "claude-code": ">=2.1.286"
+    "claude-code": ">=2.1.337"
   },
   "userConfig": {
     "language": {

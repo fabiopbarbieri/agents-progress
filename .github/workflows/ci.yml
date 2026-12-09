@@ -21,15 +21,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Strict gate: the manifest, the skill and the type check of hooks/, types/ and tests/ against
-          # the newest API the mod uses (2.1.334: placement full; 2.1.333: tool traits).
-          - cli: 2.1.334
+          # Latest tested release: full strict validation and test suite.
+          - cli: 2.1.340
             strict: true
-          # First engine that reads engines, older than every version the hooks gate on from 2.1.326.
-          # Its types predate that API, so it runs without --strict; tests/kit-probe.ts skips what its
-          # kit drops.
-          - cli: 2.1.323
-            strict: false
+          # Declared engines["claude-code"] floor (>=2.1.337): every API the mod uses
+          # (overflowY scroll, placement full, lasts transcript, tool.offer, agent.report,
+          # tool traits, maxLines) is supported natively with --strict.
+          - cli: 2.1.337
+            strict: true
     env:
       DISABLE_UPDATES: '1'
       DISABLE_AUTOUPDATER: '1'

@@ -122,9 +122,9 @@ test("each model request adds the run's tokens and estimated cost", async ($, on
   await request($, '1')
 
   const ui = await $.ui.mount({ plugin: 'agents-progress', surface: 'terminal', ...PANE })
-  // Sonnet: 1000×2 + 500×10 + 20000×0.2 + 3000×2.5 per million = $0.0185 a request.
-  expect(await ui.find({ type: 'Text', text: /^ {2}2% · 25k · ≈\$0\.04/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /≈\$0\.04 · 49k tokens/ })).toBeDefined()
+  // Sonnet 5.5: 1000×2 + 500×10 + 20000×0.1 + 3000×2.5 per million = $0.0165 a request (2× = $0.033).
+  expect(await ui.find({ type: 'Text', text: /^ {2}2% · 25k · ≈\$0\.03/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /≈\$0\.03 · 49k tokens/ })).toBeDefined()
   await ui.unmount()
 })
 

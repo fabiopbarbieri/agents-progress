@@ -41,29 +41,6 @@ test("stepBrief agents leaves a workflow agent's prompt as its script wrote it",
   expect(prompts[1]).toStartWith('do it\n\nReport your progress')
 })
 
-test('before 2.1.300 a workflow agent keeps its prompt, as the engine could only refuse it', async ($, on) => {
-  let release = ''
-  const prompts: string[] = []
-  on('session.version', async () => ({ value: { version: release, base: release } }) as never)
-  on('settings.read', async () => ({ value: {} }) as never)
-  on('env.get', async () => ({ value: undefined }) as never)
-  on('session.start', async (_$, e) => ({ cwd: e.cwd }))
-  on('tool.register', async (_$, e) => ({ value: { tool: `mcp__agents-progress__${(e as { name: string }).name}` } }) as never)
-  on('ui.open', async () => ({ value: { isPlaced: true } }))
-  on('agent.spawn', async (_$, e) => {
-    prompts.push(e.prompt)
-    return { model: 'claude-haiku-5-5', agentId: `a-${e.description}` }
-  })
-  mock.clock(on, { now: 1000 })
-  for (const [at, n] of [['2.1.299', 1], ['2.1.300', 2]] as const) {
-    release = at
-    await $.session.start({ cwd: '/tmp', surface: 'terminal', isInteractive: true } as never)
-    await $.agent.spawn(wfSpawn(`wf_${n}`, 1) as never)
-  }
-  expect(prompts[0]).toBe('do it')
-  expect(prompts[1]).toStartWith('do it\n\nReport your progress')
-})
-
 test("a workflow agent's own steps draw its bar when the run is open; the run's row still counts agents", async ($, on) => {
   mock.clock(on, { now: 1000 })
   engine(on)

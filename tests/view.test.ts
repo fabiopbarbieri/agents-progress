@@ -143,26 +143,6 @@ test('/agents-info opens a pane that waits undrawn or sits behind a tab, and clo
   expect(opens).toHaveLength(2)
 })
 
-test('an engine before $.ui.view draws no View press, the row taking its room', { options: { language: 'en' } }, async ($, on) => {
-  mock.clock(on, { now: 1000 })
-  engine(on)
-  on('session.version', async () => ({ value: { version: '2.1.295', base: '2.1.295' } }) as never)
-  on('session.start', async (_$, e) => ({ cwd: e.cwd }))
-  await $.session.start({ cwd: '/tmp', surface: 'desktop', isInteractive: true } as never)
-  await $.agent.spawn(spawn('1') as never)
-
-  for (const surface of ['terminal', 'desktop'] as const) {
-    const ui = await $.ui.mount({ plugin: 'agents-progress', surface, ...viewing('a-task 1') })
-    expect(await ui.find({ type: 'Button', key: 'view-a-task 1' })).toBeUndefined()
-    expect(await ui.find({ type: 'Button', key: 'main' })).toBeUndefined()
-    await ui.unmount()
-  }
-  const desk = await $.ui.mount({ plugin: 'agents-progress', surface: 'desktop', ...viewing() })
-  const row = (await desk.findAll({ type: 'Svg' })).find(s => String(s.props.alt).startsWith('task 1:'))
-  expect(row?.props.width).toBe(632)
-  await desk.unmount()
-})
-
 // The tasks list as the engine holds it: `ids` are the agents it still lists.
 const listing = (on: On, ids: string[]) =>
   on('agent.list', async () => ({ value: ids.map(id => ({ id, description: id, type: 'general-purpose', status: 'completed' })) }) as never)
@@ -189,7 +169,6 @@ test('only a run the tasks list still holds can be pressed; the run in view keep
 test('a run let go after the drawing says so in the panel language, not the engine\'s', { options: { language: 'pt' } }, async ($, on) => {
   mock.clock(on, { now: 1000 })
   engine(on)
-  on('session.version', async () => ({ value: { version: '2.1.300', base: '2.1.300' } }) as never)
   on('session.start', async (_$, e) => ({ cwd: e.cwd }))
   const held = ['a-task 1']
   listing(on, held)

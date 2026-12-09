@@ -61,15 +61,14 @@ const desktopRows = async ($: any): Promise<Record<string, [string | undefined, 
 
 const ON = { options: { heavyEffort: 'on' } }
 
-type Heavy = { release?: string; forced?: string; effort?: string }
+type Heavy = { forced?: string; effort?: string }
 
 // A flow planning `task 1` heavy and `task 2` careful, both run on Opus; each
 // request reaches the engine at `effort` unless the mod raises it. Returns the
 // effort each request was sent with, by run.
-const heavyFlow = async ($: any, on: any, { release = '2.1.316', forced, effort = 'medium' }: Heavy = {}) => {
+const heavyFlow = async ($: any, on: any, { forced, effort = 'medium' }: Heavy = {}) => {
   mock.clock(on, { now: 1000 })
   engine(on, { 'task 1': 'claude-opus-5-5', 'task 2': 'claude-opus-5-5' })
-  on('session.version', async () => ({ value: { version: release, base: release } }) as never)
   on('settings.read', async () => ({ value: {} }) as never)
   on('env.get', async (_$: unknown, e: { name: string }) => ({ value: e.name === 'CLAUDE_CODE_EFFORT_LEVEL' ? forced : undefined }) as never)
   on('session.start', async (_$: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
@@ -110,10 +109,6 @@ test('heavyEffort left unset leaves a heavy task at the effort Claude Code picke
 
 test('heavyEffort off leaves a heavy task at the effort Claude Code picked', { options: { heavyEffort: 'off' } }, async ($, on) => {
   expect((await heavyFlow($, on))['a-task 1']).toBe('medium')
-})
-
-test('an engine before 2.1.309 is not asked for another effort', ON, async ($, on) => {
-  expect((await heavyFlow($, on, { release: '2.1.308' }))['a-task 1']).toBe('medium')
 })
 
 test('CLAUDE_CODE_EFFORT_LEVEL forcing a level keeps a heavy task at it', ON, async ($, on) => {
