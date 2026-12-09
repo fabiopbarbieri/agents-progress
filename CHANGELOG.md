@@ -2,7 +2,7 @@
 
 All notable changes to agents-progress. The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); see *Versioning* in the README.
 
-## [Unreleased]
+## [2.0.0] - 2026-12-09
 
 ### Added
 
@@ -17,7 +17,7 @@ All notable changes to agents-progress. The project follows [Semantic Versioning
 
 ### Changed
 
-- Raised `engines["claude-code"]` floor from `>=2.1.286` to `>=2.1.337`, removing all 8 legacy `*_SINCE` runtime version gates, `$.session.version()` startup IPC, pre-2.1.293 `ToolSearch` brief fallback, and `tests/kit-probe.ts`.
+- **Breaking:** Raised `engines["claude-code"]` floor from `>=2.1.286` to `>=2.1.337`, removing all 8 legacy `*_SINCE` runtime version gates, `$.session.version()` startup IPC, pre-2.1.293 `ToolSearch` brief fallback, and `tests/kit-probe.ts`.
 - `/agents-info` registers with `immediate: true` so it opens and closes immediately mid-turn while subagents are running.
 - `progress` and `step` register with `isConcurrencySafe: true` backed by serialized per-atom mutation queues.
 - Updated fallback `PRICES` and `windowOf` in `hooks/model.ts` for current models: Haiku 5.5 (`$0.10/$0.50`, 1M context window), Sonnet 5.5 (`$0.10` cache reads), and Fable 5.2 (`$8/$40`, `$0.20` cache reads).
