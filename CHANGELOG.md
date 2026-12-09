@@ -4,9 +4,39 @@ All notable changes to agents-progress. The project follows [Semantic Versioning
 
 ## [Unreleased]
 
+### Added
+
+- Tool scoping via `tool.offer`: `mcp__agents-progress__step` is offered only to subagents (sparing the main conversation its upfront schema tokens on every turn), and `mcp__agents-progress__progress` is offered only to the delegating main session.
+- `agent.report` hook reconciling runs stopped or failed outside a normal `turn.complete` and capturing short report text for the `/agents-info full` preview.
+- Sticky header in the terminal pane (`overflowY="scroll"` on the runs list) so totals and header buttons stay pinned while scrolling long agent lists.
+- Copy a plain-text summary of the session's runs to the clipboard in the terminal with `y` (`[ Copy summary ]`, via `$.ui.copy`) with toast feedback.
+- Persist `flow`, `agents` and `workflows` in the conversation transcript (`lasts: 'transcript'`) so the panel survives `--resume`, `/branch` and rewind.
+- Support Claude Desktop's minimized widget mode (`placement: 'widget'`), drawing the compact summary bar cleanly.
+- Live enrichment from `$.agent.list()`: authoritative `/cost` and `contextWindowSize` when reported by the engine, visual indicators for subagents `waiting` on approval (`⏸`) or `idle` teammates, and automatic reconciliation of `killed`/`failed` runs that ended without `turn.complete`.
+- `/agents-info full` now opens focused (`focus: true`) with a wider progress bar and a one-line preview of each finished run's final answer.
+
 ### Changed
 
-- A CI workflow runs on every pull request and push to `main`: `validate` and `plugin test` on Claude Code 2.1.334 (with `--strict`) and 2.1.323, a check that the manifest, changelog and READMEs agree on versions, and a Gitleaks scan of the tree and history. On the older kit, the tests of features it drops check nothing (`tests/kit-probe.ts`).
+- Raised `engines["claude-code"]` floor from `>=2.1.286` to `>=2.1.337`, removing all 8 legacy `*_SINCE` runtime version gates, `$.session.version()` startup IPC, pre-2.1.293 `ToolSearch` brief fallback, and `tests/kit-probe.ts`.
+- `/agents-info` registers with `immediate: true` so it opens and closes immediately mid-turn while subagents are running.
+- `progress` and `step` register with `isConcurrencySafe: true` backed by serialized per-atom mutation queues.
+- Updated fallback `PRICES` and `windowOf` in `hooks/model.ts` for current models: Haiku 5.5 (`$0.10/$0.50`, 1M context window), Sonnet 5.5 (`$0.10` cache reads), and Fable 5.2 (`$8/$40`, `$0.20` cache reads).
+- Modularized `hooks/register.tsx` into focused pure modules (`strings.ts`, `model.ts`, `flow.ts`, `runs.ts`, `svg-crabs.ts`, `svg.ts`) with per-instance session context, explicit `.catch` handlers on every gating hook, and spread-free `$.tool.register` / `$.command.register` specs for clean static validation.
+- Updated the CI workflow to run `validate --strict` and `plugin test` on both Claude Code `2.1.340` and the declared floor `2.1.337`, plus `check-consistency.py` and Gitleaks secret scanning.
+
+### Fixed
+
+- Eliminated concurrent-dispatch state races in `patchFlow` / `patchAgents` / `patchPanel` / `patchWorkflows` (fixing lost updates when parallel subagents spawn or report simultaneously, and duplicate `$.ui.open` calls in `autoOpen`).
+- Fixed `ticker` stop-vs-start race and stopped the ticker immediately when the last running agent completes; tracked and coalesced `stepAside` and `RELEASED_MS` timers.
+- Guarded `merge` and `step` against whitespace-only titles, repeated `finished: true` calls, and `NaN`/`Infinity` counts; fixed `turn.complete` fallback to populate `contextTokens` and `contextMax`.
+- Fixed `prune` so still-running agents are preserved over finished non-workflow runs and workflow children are pruned with their run; fixed workflow `standIn` to preserve `effort` and count succeeded agents instead of drawing 100% on failed workflows.
+- Fixed terminal `AbovePrompt` when `bodyColumns` is `0`/absent, removed trailing separator on unknown planned task tiers, escaped SVG stats defensively, and kept narrow desktop `rowSvg` bars within bounds.
+
+### Performance
+
+- Eliminated `JSON.stringify` equality checks and double-execution on every state mutation in favor of O(1) reference-preserving targeted updates (critical for Claude Code 2.1.339+ running mods without a JIT).
+- Cached static SVG crab geometry per costume (removing ~150 path builds and `matchAll` regex scans per tick), memoized `rowSvg` dither generation (~240× faster on redraws), and cached finished `agentSvg` and `plannedSvg` drawings.
+- Replaced O(N²) `nest()` with O(N) parent-child map indexing, O(L²) `fitText()` with single-pass O(L) ASCII fast-path measurement, batched `Promise.all` reads in `Pane` and `session.start` (zero `session.version()` calls), and cached `$.agent.list()` across pure 1s ticker redraws.
 
 ## [1.10.0] - 2026-12-02
 

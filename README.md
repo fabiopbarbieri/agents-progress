@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/Claude%20Code-%E2%89%A5%202.1.286-D97757" alt="Claude Code 2.1.286 or later">
+  <img src="https://img.shields.io/badge/Claude%20Code-%E2%89%A5%202.1.337-D97757" alt="Claude Code 2.1.337 or later">
   <img src="https://img.shields.io/badge/surfaces-terminal%20%C2%B7%20desktop-555" alt="Terminal and desktop app">
 </p>
 
@@ -50,7 +50,7 @@ claude plugin marketplace add fabiopbarbieri/agents-progress
 claude plugin install agents-progress@agents-progress
 ```
 
-- **Claude Code 2.1.286 or later.** Mods run from 2.1.286 in the desktop app and from 2.1.287 in the terminal (`engines` in `.claude-plugin/plugin.json`; Claude Code reads that range from 2.1.323, and older releases ignore it). Features that came later in Claude Code step aside on an older one; see [Claude Code versions](#claude-code-versions).
+- **Claude Code 2.1.337 or later.** Declared in `engines["claude-code"]` in `.claude-plugin/plugin.json`; see [Claude Code versions](#claude-code-versions).
 - **Desktop app.** It has no `/plugin` command: install from a terminal, and the mod loads in the app's local sessions too.
 - **Settings are optional.** The install may say they are not set; their defaults apply until you change them in `/config`.
 
@@ -64,7 +64,7 @@ Runs that never call `step`, or work no one planned, still show in the pane: mod
 
 ## The agents pane
 
-`/agents-info` toggles it. It opens by itself when any subagent starts, once per busy spell (a run started while none was running) or once per reported flow, so closing it sticks until then. In the terminal's fullscreen mode, `/agents-info full` gives it the whole terminal until `Esc` closes it (Claude Code 2.1.334); a prompt you send puts it back beside the chat. It shows the session's subagents across flows: the running ones, the latest ten finished (a `+N earlier` button opens the rest) and the planned ones. The totals count every run.
+`/agents-info` toggles it, even mid-turn while Claude is working (`immediate: true`). It opens by itself when any subagent starts, once per busy spell (a run started while none was running) or once per reported flow, so closing it sticks until then. In the terminal's fullscreen mode, `/agents-info full` opens it focused across the whole terminal with a wider bar and a short answer preview for finished runs until `Esc` closes it; a prompt you send puts it back beside the chat. The run list scrolls inside the pane while its header stays pinned at the top (`overflowY="scroll"`). It shows the session's subagents across flows: the running ones (flagging any waiting on approval or idle), the latest ten finished (a `+N earlier` button opens the rest) and the planned ones. The totals count every run.
 
 - **Open a transcript.** In the terminal, pressing a run's title puts its transcript in the main view, and pressing the run in view brings the main conversation back; `↩ Main conversation` (`m`) does too. The run in view is marked. The desktop app does not switch its main view to an agent, so its pane draws no such press.
 - **Nested runs.** A run another subagent started sits right under it, indented.
@@ -83,17 +83,18 @@ With the pane focused:
 | `e` | Open or close the earlier finished runs | both |
 | `s` | Simple view: each run keeps only its name and bar (`[ ○ ]`); again for the details (`[ ● ]`) | terminal |
 | `m` | Back to the main conversation | terminal |
+| `y` | Copy a plain-text summary of the runs to the clipboard | terminal |
 | `?` | List these keys (the button at the pane's top left) | terminal |
 | `Esc` | Close the pane, from the pane or from an idle, empty prompt | both |
 
 Docked in the terminal, the pane's header starts with a `[ × ]` that closes it. Claude Code draws its own close mark in the terminal's top-right corner, where a host that draws its own controls over the terminal (Orca, for one) can hide it. A pane too narrow for both the button and its shortest totals leaves the button out; `Esc` and `ctrl+x x` still close it.
 
-In the terminal the keyed buttons are framed, so no key prefix (`c:`) is drawn before their labels. While a dialog or a field above the prompt covers the prompt, the `?` help says to focus the pane once the prompt is free (Claude Code 2.1.323).
+In the terminal the keyed buttons are framed, so no key prefix (`c:`) is drawn before their labels. While a dialog or a field above the prompt covers the prompt, the `?` help says to focus the pane once the prompt is free.
 
 <details>
 <summary><b>Narrow panes</b></summary>
 
-A narrow pane keeps its header's buttons whole. From Claude Code 2.1.305 a docked pane stays within 45% of the terminal: 48 columns at 110, 53 at 120. A run's long title takes a second row before it is cut with `…` (Claude Code 2.1.326; an older engine cuts it on one row).
+A narrow pane keeps its header's buttons whole. A docked pane stays within 45% of the terminal: 48 columns at 110, 53 at 120. A run's long title takes a second row before it is cut with `…`.
 
 - The flow's name gives way first, and goes once fewer than 12 cells would show of it, since the band names the flow.
 - Then the word `tokens`, the token count and the time.
@@ -112,7 +113,7 @@ A narrow pane keeps its header's buttons whole. From Claude Code 2.1.305 a docke
   <sub>The same flow in the mod's own desktop drawings; the app around them is a mock-up.</sub>
 </p>
 
-Each row is a picture there, with a pixel crab whose costume shows the tier. The keys are the same, without `s`, `m` and `?`.
+Each row is a picture there, with a pixel crab whose costume shows the tier. When minimized to a widget (`placement: 'widget'`), the pane draws its compact summary bar alone. The keys are the same, without `s`, `m`, `y` and `?`.
 
 ## Tiers
 
@@ -126,9 +127,9 @@ A run's tier picks its color, and in the desktop app its crab. An agent type nam
 | `medium` | Sonnet | blue |
 | `light` | Haiku | green |
 
-The effort is the one each model request ran at, so a run follows `CLAUDE_CODE_SUBAGENT_EFFORT` (Claude Code 2.1.316) when nothing else names a level.
+The effort is the one each model request ran at, so a run follows `CLAUDE_CODE_SUBAGENT_EFFORT` when nothing else names a level.
 
-**Heavy tasks at xhigh.** With `heavyEffort` on, a run whose description matches a task planned `heavy` runs each model request at xhigh effort (max stays max), above `CLAUDE_CODE_SUBAGENT_EFFORT` and the session's level, so it shows the `heavy` crab and color. Off by default. It needs Claude Code 2.1.309, and stands aside while `CLAUDE_CODE_EFFORT_LEVEL` forces one level.
+**Heavy tasks at xhigh.** With `heavyEffort` on, a run whose description matches a task planned `heavy` runs each model request at xhigh effort (max stays max), above `CLAUDE_CODE_SUBAGENT_EFFORT` and the session's level, so it shows the `heavy` crab and color. Off by default, and stands aside while `CLAUDE_CODE_EFFORT_LEVEL` forces one level.
 
 ## Settings
 
@@ -148,35 +149,26 @@ Set them in `/config`.
 | `mcp__agents-progress__step` | each subagent | Its own steps (`done`, `total`, `note`). |
 | `agents-progress:reportar-progresso` (skill) | Claude, before any delegation | When to call `progress`: the plan first, then each accepted task. It is not in the `/` menu. |
 
-- From Claude Code 2.1.293, `step` is listed from the first prompt, so a subagent calls it without a ToolSearch first. The paragraph the mod adds to each prompt names ToolSearch only on an engine before 2.1.293.
-- A workflow's agents get that paragraph from Claude Code 2.1.300. Before it, as in a desktop app whose engine is older, they keep their prompts as the script wrote them.
+- `tool.offer` scopes each tool to its caller: `step` is listed upfront (`isDeferred: false`) for subagents only (hidden from the main conversation to save upfront schema tokens), while `progress` stays deferred behind ToolSearch for the delegating session and hidden from subagents.
+- A workflow's agents receive the step brief unless `stepBrief` is set to `agents` or `off`.
+- `agent.report` reconciles runs stopped or failed outside a normal `turn.complete` and captures short report text for the `/agents-info full` preview.
 - A run that does not report its steps shows its context fill in grey.
 - Neither tool draws a row in the transcript, since the band and the pane show what they report; a call that failed still shows.
 
 ## Good to know
 
-- **Cost is an estimate** from token counts and the `PRICES` table in `hooks/register.tsx`, not a bill.
-- **Claude Code's own progress summaries are not used.** The band and the pane draw from the mod's own tools and each run's token counts. To spare the requests that write those summaries, set `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES=1` (Claude Code 2.1.318).
-- **Code Mode works.** In [Code Mode](https://code.claude.com/docs/en/code-mode), where Claude writes JavaScript that calls its tools, the band and the pane follow the calls the code makes. It runs only in the terminal, and needs Claude Code 2.1.329: from 2.1.323 to 2.1.326 Code Mode does not start with a mod that hooks tool calls, and until 2.1.329 such a mod can turn it off. An Agent call made from code comes back at once with the run in the background, so the skill reports the plan from the code and closes the flow only after the runs have finished.
+- **Cost is an estimate.** When the engine reports an agent's `/cost` ledger or context window via `$.agent.list()`, the pane uses those figures; otherwise it falls back to token counts and the `PRICES` table in `hooks/model.ts` (including Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 with 1M context), not a bill.
+- **Claude Code's own progress summaries are not used.** The band and the pane draw from the mod's own tools and each run's token counts. To spare the requests that write those summaries, set `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES=1`.
+- **Code Mode works.** In [Code Mode](https://code.claude.com/docs/en/code-mode), where Claude writes JavaScript that calls its tools, the band and the pane follow the calls the code makes. An Agent call made from code comes back at once with the run in the background, so the skill reports the plan from the code and closes the flow only after the runs have finished.
 
 ## Claude Code versions
 
-The mod runs from the floor below. What came later in Claude Code steps aside quietly on an older engine; the desktop app runs its own engine, which can lag behind the CLI.
+The mod targets modern Claude Code releases from the floor below, with no legacy version-gating shims.
 
 | Claude Code | What it brings to the mod |
 | --- | --- |
-| 2.1.286 (desktop) · 2.1.287 (terminal) | Mods run: the band, the pane, both tools and the skill. |
-| 2.1.293 | `step` is listed from the first prompt, so subagents skip a ToolSearch. |
-| 2.1.300 | A workflow's agents are briefed to report their steps. |
-| 2.1.305 | A docked pane stays within 45% of the terminal, and the header fits it. |
-| 2.1.309 | `heavyEffort` can raise a `heavy` task to xhigh. |
-| 2.1.316 | Runs follow `CLAUDE_CODE_SUBAGENT_EFFORT`. |
-| 2.1.318 | `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES` spares the summaries the mod does not use. |
-| 2.1.323 | `engines` is read at install, update and load; the `?` help knows when the prompt is covered; `validate` type-checks the tests. |
-| 2.1.326 | A run's long title takes two rows in the terminal pane. |
-| 2.1.329 | The mod works in Code Mode, in the terminal. |
-| 2.1.333 | The transcript names the tools by their titles, and ToolSearch finds `progress` by its hint. |
-| 2.1.334 | `/agents-info full` gives the pane the whole terminal in fullscreen mode, until `Esc` closes it. |
+| 2.1.337 | Minimum supported engine (`engines["claude-code"]`): sticky scrollable pane header (`overflowY="scroll"`), `tool.offer` tool scoping, `agent.report` reconciliation, `/agents-info full` fullscreen pane, transcript-persistent state (`lasts: 'transcript'`), concurrency-safe tool traits, two-row titles (`maxLines`), Code Mode, `heavyEffort`, workflow briefing and `$.ui.view`. |
+| 2.1.339 | Mods run interpreted without a JIT; the mod caches SVG/crab geometry and avoids `JSON.stringify` on hot paths to stay fast. |
 
 ## Development
 
@@ -195,8 +187,8 @@ GITLEAKS_BIN=<path> bash scripts/scan-secrets.sh
 The [CI workflow](.github/workflows/ci.yml) runs them on every pull request and every push to `main`, the type check through `validate --strict`. It does not block a merge.
 
 - `claude plugin test` runs `tests/*.test.ts` against the engine's own host, on the terminal and desktop surfaces; `tests/kit.ts` stands for the engine beneath the mod. It checks the hooks and the trees they return, not how a surface paints them.
-- From Claude Code 2.1.323, `validate` type-checks `hooks/` and `tests/` against the engine's own API types, and `--strict` fails on any type error. `tests/kit.ts` builds full render requests (`BAND`, `PANE`) so the tests pass that check. Run it with 2.1.323 or later: an older CLI warns about the `engines` field it does not know, and `--strict` fails on that warning.
-- The CI also runs `validate` (without `--strict`) and `plugin test` on Claude Code 2.1.323. Its kit drops or refuses what later releases added (`maxLines`, tool titles, `placement: 'full'`); `tests/kit-probe.ts` asks for each through an inline plugin, and a test of one checks nothing where it did not get through.
+- `validate --strict` type-checks `hooks/` and `tests/` against the engine's own API types and fails on any warning or type error. `tests/kit.ts` builds full render requests (`BAND`, `PANE`) so the tests pass that check.
+- The CI runs `validate --strict` and `plugin test` on both Claude Code 2.1.340 and the declared floor 2.1.337.
 - `scripts/check-consistency.py` checks that `plugin.json`'s version is the newest dated section of the changelog, that both READMEs list the same versions from the `engines` floor, and that every version `hooks/register.tsx` gates on has a row. `scripts/scan-secrets.sh` runs Gitleaks over the tree and the history.
 - `scripts/readme-images/build.sh` redraws the pictures in `assets/` from the mod's own output for a sample flow (it needs Python 3, headless Chrome and ImageMagick).
 - `tsc` reads the API types the engine lays in `.claude-plugin/types/` (ignored by Git) when an interactive session loads the mod from its folder, as `claude --plugin-dir .` does; a `claude -p` run does not lay them. It covers `hooks/` and `types/` only.
