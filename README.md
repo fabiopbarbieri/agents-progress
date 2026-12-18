@@ -188,7 +188,7 @@ The [CI workflow](.github/workflows/ci.yml) runs them on every pull request and 
 
 - `claude plugin test` runs `tests/*.test.ts` against the engine's own host, on the terminal and desktop surfaces; `tests/kit.ts` stands for the engine beneath the mod. It checks the hooks and the trees they return, not how a surface paints them.
 - `validate --strict` type-checks `hooks/` and `tests/` against the engine's own API types and fails on any warning or type error. `tests/kit.ts` builds full render requests (`BAND`, `PANE`) so the tests pass that check.
-- The CI runs `validate --strict` and `plugin test` on both Claude Code 2.1.340 and the declared floor 2.1.337.
+- The CI runs `validate --strict` and `plugin test` on both Claude Code 2.1.352 and the declared floor 2.1.337.
 - `scripts/check-consistency.py` checks that `plugin.json`'s version is the newest dated section of the changelog, that both READMEs list the same versions from the `engines` floor, and that every version `hooks/register.tsx` gates on has a row. `scripts/scan-secrets.sh` runs Gitleaks over the tree and the history.
 - `scripts/readme-images/build.sh` redraws the pictures in `assets/` from the mod's own output for a sample flow (it needs Python 3, headless Chrome and ImageMagick).
 - `tsc` reads the API types the engine lays in `.claude-plugin/types/` (ignored by Git) when an interactive session loads the mod from its folder, as `claude --plugin-dir .` does; a `claude -p` run does not lay them. It covers `hooks/` and `types/` only.

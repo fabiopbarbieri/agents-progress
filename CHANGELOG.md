@@ -2,6 +2,12 @@
 
 All notable changes to agents-progress. The project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); see *Versioning* in the README.
 
+## [Unreleased]
+
+### Changed
+
+- The CI workflow now runs `validate --strict` and `plugin test` on Claude Code `2.1.352` instead of `2.1.340`, next to the declared floor `2.1.337`. Claude Code 2.1.349 fixed `plugin test` losing the end of long reports.
+
 ## [2.0.0] - 2026-12-09
 
 ### Added

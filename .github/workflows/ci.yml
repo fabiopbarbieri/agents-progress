@@ -21,8 +21,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Latest tested release: full strict validation and test suite.
-          - cli: 2.1.340
+          # Latest tested release: full strict validation and test suite. Keep it at 2.1.349
+          # or later: older CLIs could cut the end of a long `plugin test` report, hiding the
+          # totals or showing a passed test as failed.
+          - cli: 2.1.352
             strict: true
           # Declared engines["claude-code"] floor (>=2.1.337): every API the mod uses
           # (overflowY scroll, placement full, lasts transcript, tool.offer, agent.report,
