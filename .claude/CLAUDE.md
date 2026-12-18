@@ -33,7 +33,7 @@ The entry point is `hooks/register.tsx` (loaded by `hooks/hooks.json`), supporte
 
 **Two surfaces, two drawings.** Non-terminal SVG surfaces (`e.surface !== 'terminal' && 'Svg' in ui`) draw each row as a cached SVG string (`hooks/svg.ts`, `hooks/svg-crabs.ts`). The terminal draws the same rows as `Text`/`Box`, four rows per run (plus answer preview in `full` mode). A visual change usually needs both branches.
 
-**Engine floor.** `engines["claude-code"]` in `plugin.json` is `>=2.1.337`. There are no runtime `*_SINCE` version gates or `$.session.version()` calls; CI runs `validate --strict` and `plugin test` on both `2.1.340` and `2.1.337`. If a future feature requires a newer Claude Code release, either raise the floor or add a `*_SINCE = [2, 1, N]` constant and list that version in both READMEs (verified by `scripts/check-consistency.py`).
+**Engine floor.** `engines["claude-code"]` in `plugin.json` is `>=2.1.337`. There are no runtime `*_SINCE` version gates or `$.session.version()` calls; CI runs `validate --strict` and `plugin test` on both `2.1.352` and `2.1.337`. If a future feature requires a newer Claude Code release, either raise the floor or add a `*_SINCE = [2, 1, N]` constant and list that version in both READMEs (verified by `scripts/check-consistency.py`).
 
 **Workflow runs** fold into a synthetic row whose id starts with `wf:` (`standIn`, `unitsOf`, `layout`). The band and the pane count a workflow once. `prune` caps the list at `MAX_RUNS` (200), and finished workflow agents leave first. The desktop app 4.4212.0 (engine 2.1.309) offers no `Workflow` tool, so workflow runs can be tried only in the CLI.
 
